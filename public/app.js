@@ -314,9 +314,14 @@ function connectWebSocket() {
     }
   });
 
-  socket.addEventListener('close', () => {
+  socket.addEventListener('close', (event) => {
     if (ws !== socket) return;
     setConnectionState('closed');
+    if (event.code === 1012) {
+      reconnectAttempt = 0;
+      reconnectTimer = setTimeout(connectWebSocket, 0);
+      return;
+    }
     const delay = Math.min(1000 * 2 ** reconnectAttempt, 15000);
     reconnectAttempt += 1;
     reconnectTimer = setTimeout(connectWebSocket, delay);

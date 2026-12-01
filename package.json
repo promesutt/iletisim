@@ -4,11 +4,16 @@
   "description": "Üyeliksiz, sadece takma ad ile katılınabilen anlık sohbet ve yönetici mesaj silme sistemi",
   "type": "module",
   "main": "server.js",
+  "engines": {
+    "node": ">=24.0.0"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.12",
+    "@netlify/server": "^0.1.6",
     "express": "^4.21.2",
     "ws": "^8.18.0"
   }
