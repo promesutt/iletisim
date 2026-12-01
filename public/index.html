@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anlık Sohbet</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main id="join-view" class="join-view">
+    <section class="join-card" aria-labelledby="join-title">
+      <div class="brand-badge">Canlı Oda</div>
+      <h1 id="join-title">Anlık Sohbet</h1>
+      <p class="join-subtitle">Üyelik yok, kayıt yok. Sadece takma adınızı yazıp sohbete katılın.</p>
+      <form id="join-form" class="join-form">
+        <label class="sr-only" for="nick-input">Takma adınız</label>
+        <input
+          id="nick-input"
+          type="text"
+          maxlength="24"
+          placeholder="Takma adınız..."
+          required
+          autocomplete="off"
+          autofocus
+        >
+        <button type="submit" class="btn btn-primary">Sohbete Katıl</button>
+      </form>
+      <p id="join-error" class="form-error" hidden></p>
+    </section>
+  </main>
+
+  <section id="chat-view" class="chat-view" hidden>
+    <header class="chat-header">
+      <div class="header-left">
+        <div class="room-title-row">
+          <h1 class="room-title">Anlık Sohbet</h1>
+          <span id="connection-status" class="conn-dot conn-connecting" title="Bağlanıyor..."></span>
+        </div>
+        <div class="header-meta">
+          <span id="online-badge" class="online-badge" title="">0 çevrimiçi</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="nick-pill">
+          <span class="nick-label">Nick:</span>
+          <strong id="current-nick"></strong>
+        </div>
+        <button id="change-nick-btn" type="button" class="btn btn-ghost btn-sm">Nick Değiştir</button>
+        <button id="admin-open-btn" type="button" class="btn btn-outline btn-sm">Yönetici</button>
+      </div>
+    </header>
+
+    <div id="admin-bar" class="admin-bar" hidden>
+      <div class="admin-bar-left">
+        <span class="admin-mode-pill">Yönetici Modu</span>
+        <button id="select-all-btn" type="button" class="btn btn-ghost btn-xs">Tümünü Seç</button>
+        <button id="bulk-delete-btn" type="button" class="btn btn-danger btn-xs" disabled>
+          Seçilenleri Sil (0)
+        </button>
+      </div>
+      <div class="admin-bar-right">
+        <button id="clear-all-btn" type="button" class="btn btn-danger-outline btn-xs">
+          Tüm Geçmişi Temizle
+        </button>
+        <button id="admin-logout-btn" type="button" class="btn btn-ghost btn-xs">Yönetici Çıkışı</button>
+      </div>
+    </div>
+
+    <div id="toast-banner" class="toast-banner" role="status" aria-live="polite" hidden></div>
+
+    <div id="messages-container" class="messages-container" aria-live="polite">
+      <div id="empty-state" class="empty-state">
+        Henüz mesaj yok. İlk mesajı göndererek sohbeti başlatabilirsiniz.
+      </div>
+    </div>
+
+    <form id="chat-form" class="chat-composer">
+      <label class="sr-only" for="message-input">Mesajınız</label>
+      <textarea
+        id="message-input"
+        rows="1"
+        maxlength="1000"
+        placeholder="Mesajınızı yazın... (Göndermek için Enter)"
+      ></textarea>
+      <button type="submit" class="btn btn-primary send-btn">Gönder</button>
+    </form>
+  </section>
+
+  <dialog id="admin-dialog" closedby="any" aria-labelledby="admin-dialog-title">
+    <div class="dialog-header">
+      <h1 id="admin-dialog-title">Yönetici Girişi</h1>
+      <button id="admin-dialog-close" type="button" class="dialog-close" aria-label="Kapat">×</button>
+    </div>
+    <form id="admin-login-form" class="dialog-body">
+      <p class="dialog-desc">Mesajları silmek için yönetici şifresini girin.</p>
+      <label class="sr-only" for="admin-password-input">Yönetici şifresi</label>
+      <input
+        id="admin-password-input"
+        type="password"
+        maxlength="128"
+        placeholder="Yönetici şifresi"
+        autocomplete="current-password"
+        required
+        autofocus
+      >
+      <p id="admin-login-error" class="form-error" hidden></p>
+      <div class="dialog-actions">
+        <button id="admin-cancel-btn" type="button" class="btn btn-ghost">İptal</button>
+        <button id="admin-submit-btn" type="submit" class="btn btn-primary">Giriş Yap</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="clear-dialog" closedby="any" aria-labelledby="clear-dialog-title">
+    <div class="dialog-header">
+      <h1 id="clear-dialog-title">Tüm mesaj geçmişi silinsin mi?</h1>
+      <button id="clear-dialog-close" type="button" class="dialog-close" aria-label="Kapat">×</button>
+    </div>
+    <form method="dialog" class="dialog-body">
+      <p class="dialog-desc">
+        Bu işlem hem geçmişteki hem de ekrandaki tüm mesajları kalıcı olarak siler. Geri alınamaz.
+      </p>
+      <div class="dialog-actions">
+        <button value="cancel" class="btn btn-ghost" autofocus>İptal</button>
+        <button value="confirm" class="btn btn-danger">Evet, Tümünü Sil</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
