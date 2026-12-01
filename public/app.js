@@ -18,6 +18,9 @@ const selectAllBtn = document.getElementById('select-all-btn');
 const bulkDeleteBtn = document.getElementById('bulk-delete-btn');
 const clearAllBtn = document.getElementById('clear-all-btn');
 const adminLogoutBtn = document.getElementById('admin-logout-btn');
+const adminUsersPanel = document.getElementById('admin-users-panel');
+const adminUsersTitle = document.getElementById('admin-users-title');
+const adminUsersList = document.getElementById('admin-users-list');
 
 const toastBanner = document.getElementById('toast-banner');
 const messagesContainer = document.getElementById('messages-container');
@@ -95,6 +98,7 @@ function setConnectionState(state) {
 function updateAdminUI(isAdmin) {
   document.body.classList.toggle('is-admin', isAdmin);
   adminBar.hidden = !isAdmin;
+  adminUsersPanel.hidden = !isAdmin;
   adminOpenBtn.hidden = isAdmin;
   if (!isAdmin) {
     selectedIds.clear();
@@ -196,7 +200,7 @@ function createMessageElement(msg) {
   return row;
 }
 
-function renderAllMessages(list) {
+function renderAllMessages(list, forceScroll = true) {
   const rows = messagesContainer.querySelectorAll('.message-row');
   for (const r of rows) r.remove();
 
@@ -212,7 +216,7 @@ function renderAllMessages(list) {
   messagesContainer.appendChild(fragment);
   updateEmptyState();
   syncSelectedUI();
-  scrollToBottom(true);
+  scrollToBottom(forceScroll);
 }
 
 function appendMessage(msg) {
@@ -243,9 +247,43 @@ function refreshOwnMessageStyles() {
   }
 }
 
-function updatePresence(count, users) {
+function renderAdminUsersList(count, users, userList) {
+  adminUsersTitle.textContent = `Odadaki Kullanıcılar (${count}):`;
+  adminUsersList.textContent = '';
+
+  const entries =
+    Array.isArray(userList) && userList.length > 0
+      ? userList
+      : users.map((nick) => ({ nick, count: 1 }));
+
+  if (entries.length === 0) {
+    const empty = document.createElement('li');
+    empty.className = 'admin-user-empty';
+    empty.textContent = 'Şu anda aktif kullanıcı yok.';
+    adminUsersList.appendChild(empty);
+    return;
+  }
+
+  for (const entry of entries) {
+    const li = document.createElement('li');
+    li.className = 'admin-user-chip';
+
+    const dot = document.createElement('span');
+    dot.className = 'admin-user-dot';
+    dot.setAttribute('aria-hidden', 'true');
+
+    const name = document.createElement('span');
+    name.textContent = entry.count > 1 ? `${entry.nick} (${entry.count})` : entry.nick;
+
+    li.append(dot, name);
+    adminUsersList.appendChild(li);
+  }
+}
+
+function updatePresence(count, users, userList) {
   onlineBadge.textContent = `${count} çevrimiçi`;
   onlineBadge.title = users.length > 0 ? `Çevrimiçi: ${users.join(', ')}` : 'Çevrimiçi kimse yok';
+  renderAdminUsersList(count, users, userList);
 }
 
 function sendWs(payload) {
@@ -282,9 +320,24 @@ function connectWebSocket() {
 
     switch (data.type) {
       case 'init':
-        renderAllMessages(Array.isArray(data.messages) ? data.messages : []);
-        updatePresence(data.onlineCount || 0, Array.isArray(data.onlineUsers) ? data.onlineUsers : []);
+        renderAllMessages(Array.isArray(data.messages) ? data.messages : [], true);
+        updatePresence(
+          data.onlineCount || 0,
+          Array.isArray(data.onlineUsers) ? data.onlineUsers : [],
+          data.onlineUserList
+        );
         break;
+      case 'sync_messages': {
+        const incoming = Array.isArray(data.messages) ? data.messages : [];
+        const currentIds = Array.from(messagesContainer.querySelectorAll('.message-row'))
+          .map((r) => r.dataset.id)
+          .join(',');
+        const nextIds = incoming.map((m) => m.id).join(',');
+        if (currentIds !== nextIds) {
+          renderAllMessages(incoming, false);
+        }
+        break;
+      }
       case 'joined':
         currentNick = data.nick;
         localStorage.setItem(NICK_STORAGE_KEY, currentNick);
@@ -304,7 +357,11 @@ function connectWebSocket() {
         renderAllMessages([]);
         break;
       case 'presence':
-        updatePresence(data.onlineCount || 0, Array.isArray(data.onlineUsers) ? data.onlineUsers : []);
+        updatePresence(
+          data.onlineCount || 0,
+          Array.isArray(data.onlineUsers) ? data.onlineUsers : [],
+          data.onlineUserList
+        );
         break;
       case 'error':
         if (data.error) showToast(data.error);
